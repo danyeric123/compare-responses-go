@@ -1,0 +1,8 @@
+{
+  "method": "GET",
+  "headers": {
+    "Content-Type": "application/json",
+    "User-Agent": "API-Comparator/1.0"
+  },
+  "body": ""
+}
