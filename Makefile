@@ -2,7 +2,7 @@
 
 # Build for AWS Lambda (Linux)
 build:
-	GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o bootstrap main.go
+	GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o bootstrap ./cmd/api-comparator
 
 # Clean build artifacts
 clean:
@@ -95,3 +95,6 @@ setup: create-role create-function
 # Test locally (requires sam cli)
 test-local:
 	sam local invoke -e test-event.json
+
+fmt:
+	go fmt ./...

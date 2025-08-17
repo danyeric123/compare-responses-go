@@ -109,6 +109,43 @@ make build
 make test-local
 ```
 
+## Project Structure
+
+This Lambda follows Go best practices with a clean separation of concerns:
+
+```
+api-comparator/
+├── cmd/
+│   └── api-comparator/
+│       └── main.go              # Thin entry point
+├── internal/
+│   ├── types/
+│   │   └── types.go             # Request/Response types
+│   ├── logger/
+│   │   └── powertools.go        # PowerTools logger
+│   ├── metrics/
+│   │   └── powertools.go        # PowerTools metrics
+│   ├── client/
+│   │   └── api.go               # HTTP API client
+│   ├── comparator/
+│   │   └── service.go           # Core comparison logic
+│   └── handler/
+│       └── lambda.go            # Lambda handler wrapper
+├── main.go.backup               # Original monolithic version
+├── go.mod
+├── go.sum
+├── Makefile
+└── README.md
+```
+
+### Benefits of This Structure
+
+- **Separation of Concerns**: Each package has a single responsibility
+- **Testability**: Components can be easily unit tested in isolation
+- **Maintainability**: Code is organized and easy to navigate
+- **Reusability**: Internal packages can be reused across functions
+- **Go Conventions**: Follows standard Go project layout patterns
+
 ## PowerTools Implementation
 
 Since AWS PowerTools for Go doesn't officially exist yet, this implementation follows PowerTools patterns using native AWS SDKs:
