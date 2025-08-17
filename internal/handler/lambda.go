@@ -48,7 +48,10 @@ func (h *LambdaHandler) HandleSQS(ctx context.Context, sqsEvent events.SQSEvent)
 		"batch_size":     totalMessages,
 	}).Info("Processing SQS batch")
 
-	seg.AddAnnotation("totalMessages", totalMessages)
+	// X-Ray annotation errors are non-critical, just log them
+	if err := seg.AddAnnotation("totalMessages", totalMessages); err != nil {
+		h.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for totalMessages")
+	}
 
 	// Limit processing to 10 messages as requested
 	maxMessages := 10
@@ -111,9 +114,16 @@ func (h *LambdaHandler) HandleSQS(ctx context.Context, sqsEvent events.SQSEvent)
 		"processing_time_ms": processingTime.Milliseconds(),
 	}).Info("SQS batch processing completed")
 
-	seg.AddAnnotation("successfulResults", len(successfulResults))
-	seg.AddAnnotation("failedMessages", len(failedMessages))
-	seg.AddAnnotation("processingTimeMs", processingTime.Milliseconds())
+	// X-Ray annotation errors are non-critical, just log them
+	if err := seg.AddAnnotation("successfulResults", len(successfulResults)); err != nil {
+		h.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for successfulResults")
+	}
+	if err := seg.AddAnnotation("failedMessages", len(failedMessages)); err != nil {
+		h.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for failedMessages")
+	}
+	if err := seg.AddAnnotation("processingTimeMs", processingTime.Milliseconds()); err != nil {
+		h.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for processingTimeMs")
+	}
 
 	return batchResult, nil
 }
@@ -124,7 +134,10 @@ func (h *LambdaHandler) processMessage(ctx context.Context, record events.SQSMes
 	ctx, seg := xray.BeginSubsegment(ctx, "process-message")
 	defer seg.Close(nil)
 
-	seg.AddAnnotation("messageID", record.MessageId)
+	// X-Ray annotation errors are non-critical, just log them
+	if err := seg.AddAnnotation("messageID", record.MessageId); err != nil {
+		h.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for messageID")
+	}
 
 	// Parse the message body to get comparison request
 	var comparisonReq types.ComparisonRequest
@@ -134,7 +147,10 @@ func (h *LambdaHandler) processMessage(ctx context.Context, record events.SQSMes
 			"body":       record.Body,
 		}).Error("Failed to parse message body")
 
-		seg.AddError(err)
+		// X-Ray error logging is non-critical, but log if it fails
+		if xrayErr := seg.AddError(err); xrayErr != nil {
+			h.logger.WithCorrelationID(ctx).WithError(xrayErr).Debug("Failed to add error to X-Ray segment")
+		}
 		errorsChan <- types.FailedMessage{
 			MessageID: record.MessageId,
 			ProductID: "unknown",
@@ -162,7 +178,10 @@ func (h *LambdaHandler) processMessage(ctx context.Context, record events.SQSMes
 			"product_id": comparisonReq.ProductID,
 		}).Error("Failed to compare product")
 
-		seg.AddError(err)
+		// X-Ray error logging is non-critical, but log if it fails
+		if xrayErr := seg.AddError(err); xrayErr != nil {
+			h.logger.WithCorrelationID(ctx).WithError(xrayErr).Debug("Failed to add error to X-Ray segment")
+		}
 		errorsChan <- types.FailedMessage{
 			MessageID: record.MessageId,
 			ProductID: comparisonReq.ProductID,

@@ -41,6 +41,9 @@ test: ## 📦 Run all Go tests
 fmt: ## 📦 Format Go code using go fmt
 	go fmt ./...
 
+lint: ## 📦 Run all Go linters
+	golangci-lint run ./...
+
 package: build ## 📦 Package Lambda binary into deployment ZIP
 	zip api-comparator.zip bootstrap
 

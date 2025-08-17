@@ -36,8 +36,13 @@ func (c *APIClient) Call(ctx context.Context, url string, req types.Request) (ty
 	ctx, seg := xray.BeginSubsegment(ctx, "callAPI")
 	defer seg.Close(nil)
 
-	seg.AddAnnotation("url", url)
-	seg.AddAnnotation("method", req.Method)
+	// X-Ray annotation errors are non-critical, just log them
+	if err := seg.AddAnnotation("url", url); err != nil {
+		c.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for URL")
+	}
+	if err := seg.AddAnnotation("method", req.Method); err != nil {
+		c.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for method")
+	}
 	start := time.Now()
 
 	var body io.Reader
@@ -52,7 +57,10 @@ func (c *APIClient) Call(ctx context.Context, url string, req types.Request) (ty
 
 	httpReq, err := http.NewRequestWithContext(ctx, method, url, body)
 	if err != nil {
-		seg.AddError(err)
+		// X-Ray error logging is non-critical, but log if it fails
+		if xrayErr := seg.AddError(err); xrayErr != nil {
+			c.logger.WithCorrelationID(ctx).WithError(xrayErr).Debug("Failed to add error to X-Ray segment")
+		}
 		c.logger.WithCorrelationID(ctx).WithError(err).Error("Failed to create HTTP request")
 		return types.APIResponse{}, fmt.Errorf("creating request: %w", err)
 	}
@@ -64,24 +72,38 @@ func (c *APIClient) Call(ctx context.Context, url string, req types.Request) (ty
 
 	resp, err := c.client.Do(httpReq)
 	if err != nil {
-		seg.AddError(err)
+		// X-Ray error logging is non-critical, but log if it fails
+		if xrayErr := seg.AddError(err); xrayErr != nil {
+			c.logger.WithCorrelationID(ctx).WithError(xrayErr).Debug("Failed to add error to X-Ray segment")
+		}
 		c.logger.WithCorrelationID(ctx).WithError(err).Error("HTTP request failed")
 		return types.APIResponse{}, fmt.Errorf("making request: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		if closeErr := resp.Body.Close(); closeErr != nil {
+			c.logger.WithCorrelationID(ctx).WithError(closeErr).Debug("Failed to close response body")
+		}
+	}()
 
 	latency := time.Since(start)
 
 	bodyBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
-		seg.AddError(err)
+		// X-Ray error logging is non-critical, but log if it fails
+		if xrayErr := seg.AddError(err); xrayErr != nil {
+			c.logger.WithCorrelationID(ctx).WithError(xrayErr).Debug("Failed to add error to X-Ray segment")
+		}
 		c.logger.WithCorrelationID(ctx).WithError(err).Error("Failed to read response body")
 		return types.APIResponse{}, fmt.Errorf("reading response body: %w", err)
 	}
 
-	// Add X-Ray annotations
-	seg.AddAnnotation("statusCode", resp.StatusCode)
-	seg.AddAnnotation("latencyMs", latency.Milliseconds())
+	// Add X-Ray annotations - errors are non-critical
+	if err := seg.AddAnnotation("statusCode", resp.StatusCode); err != nil {
+		c.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for status code")
+	}
+	if err := seg.AddAnnotation("latencyMs", latency.Milliseconds()); err != nil {
+		c.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for latency")
+	}
 
 	c.logger.WithCorrelationID(ctx).WithFields(map[string]interface{}{
 		"url":         url,

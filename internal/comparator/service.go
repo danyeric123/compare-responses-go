@@ -73,14 +73,20 @@ func (s *Service) Compare(ctx context.Context, api1URL, api2URL string, req type
 
 	if api1Result.err != nil {
 		s.logger.WithCorrelationID(ctx).WithError(api1Result.err).Error("API1 call failed")
-		seg.AddError(api1Result.err)
+		// X-Ray error logging is non-critical, but log if it fails
+		if xrayErr := seg.AddError(api1Result.err); xrayErr != nil {
+			s.logger.WithCorrelationID(ctx).WithError(xrayErr).Debug("Failed to add error to X-Ray segment")
+		}
 		s.metrics.AddMetric(ctx, "API1CallFailure", 1, cwtypes.StandardUnitCount, nil)
 		return types.ComparisonResult{}, fmt.Errorf("API1 call failed: %w", api1Result.err)
 	}
 
 	if api2Result.err != nil {
 		s.logger.WithCorrelationID(ctx).WithError(api2Result.err).Error("API2 call failed")
-		seg.AddError(api2Result.err)
+		// X-Ray error logging is non-critical, but log if it fails
+		if xrayErr := seg.AddError(api2Result.err); xrayErr != nil {
+			s.logger.WithCorrelationID(ctx).WithError(xrayErr).Debug("Failed to add error to X-Ray segment")
+		}
 		s.metrics.AddMetric(ctx, "API2CallFailure", 1, cwtypes.StandardUnitCount, nil)
 		return types.ComparisonResult{}, fmt.Errorf("API2 call failed: %w", api2Result.err)
 	}
@@ -110,11 +116,19 @@ func (s *Service) Compare(ctx context.Context, api1URL, api2URL string, req type
 	// Publish metrics
 	s.publishMetrics(ctx, result)
 
-	// Add annotations to X-Ray
-	seg.AddAnnotation("statusMatch", statusMatch)
-	seg.AddAnnotation("bodyMatch", bodyMatch)
-	seg.AddAnnotation("api1Status", api1Result.response.StatusCode)
-	seg.AddAnnotation("api2Status", api2Result.response.StatusCode)
+	// Add annotations to X-Ray - errors are non-critical
+	if err := seg.AddAnnotation("statusMatch", statusMatch); err != nil {
+		s.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for statusMatch")
+	}
+	if err := seg.AddAnnotation("bodyMatch", bodyMatch); err != nil {
+		s.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for bodyMatch")
+	}
+	if err := seg.AddAnnotation("api1Status", api1Result.response.StatusCode); err != nil {
+		s.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for api1Status")
+	}
+	if err := seg.AddAnnotation("api2Status", api2Result.response.StatusCode); err != nil {
+		s.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for api2Status")
+	}
 
 	// Structured logging
 	s.logger.WithCorrelationID(ctx).WithFields(logrus.Fields{
@@ -140,8 +154,13 @@ func (s *Service) CompareProduct(ctx context.Context, messageID, productID strin
 	ctx, seg := xray.BeginSubsegment(ctx, "compare-product")
 	defer seg.Close(nil)
 
-	seg.AddAnnotation("messageID", messageID)
-	seg.AddAnnotation("productID", productID)
+	// X-Ray annotation errors are non-critical, just log them
+	if err := seg.AddAnnotation("messageID", messageID); err != nil {
+		s.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for messageID")
+	}
+	if err := seg.AddAnnotation("productID", productID); err != nil {
+		s.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for productID")
+	}
 
 	lambdaStart := time.Now()
 
@@ -195,7 +214,10 @@ func (s *Service) CompareProduct(ctx context.Context, messageID, productID strin
 			"message_id": messageID,
 			"product_id": productID,
 		}).Error("API1 call failed")
-		seg.AddError(api1Result.err)
+		// X-Ray error logging is non-critical, but log if it fails
+		if xrayErr := seg.AddError(api1Result.err); xrayErr != nil {
+			s.logger.WithCorrelationID(ctx).WithError(xrayErr).Debug("Failed to add error to X-Ray segment")
+		}
 		s.metrics.AddMetric(ctx, "API1CallFailure", 1, cwtypes.StandardUnitCount, map[string]string{
 			"ProductID": productID,
 		})
@@ -207,7 +229,10 @@ func (s *Service) CompareProduct(ctx context.Context, messageID, productID strin
 			"message_id": messageID,
 			"product_id": productID,
 		}).Error("API2 call failed")
-		seg.AddError(api2Result.err)
+		// X-Ray error logging is non-critical, but log if it fails
+		if xrayErr := seg.AddError(api2Result.err); xrayErr != nil {
+			s.logger.WithCorrelationID(ctx).WithError(xrayErr).Debug("Failed to add error to X-Ray segment")
+		}
 		s.metrics.AddMetric(ctx, "API2CallFailure", 1, cwtypes.StandardUnitCount, map[string]string{
 			"ProductID": productID,
 		})
@@ -241,11 +266,19 @@ func (s *Service) CompareProduct(ctx context.Context, messageID, productID strin
 	// Publish metrics with product dimension
 	s.publishProductMetrics(ctx, result)
 
-	// Add annotations to X-Ray
-	seg.AddAnnotation("statusMatch", statusMatch)
-	seg.AddAnnotation("bodyMatch", bodyMatch)
-	seg.AddAnnotation("api1Status", api1Result.response.StatusCode)
-	seg.AddAnnotation("api2Status", api2Result.response.StatusCode)
+	// Add annotations to X-Ray - errors are non-critical
+	if err := seg.AddAnnotation("statusMatch", statusMatch); err != nil {
+		s.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for statusMatch")
+	}
+	if err := seg.AddAnnotation("bodyMatch", bodyMatch); err != nil {
+		s.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for bodyMatch")
+	}
+	if err := seg.AddAnnotation("api1Status", api1Result.response.StatusCode); err != nil {
+		s.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for api1Status")
+	}
+	if err := seg.AddAnnotation("api2Status", api2Result.response.StatusCode); err != nil {
+		s.logger.WithCorrelationID(ctx).WithError(err).Debug("Failed to add X-Ray annotation for api2Status")
+	}
 
 	// Structured logging
 	s.logger.WithCorrelationID(ctx).WithFields(logrus.Fields{

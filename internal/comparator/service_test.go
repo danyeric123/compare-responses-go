@@ -20,7 +20,7 @@ func TestServiceCreation(t *testing.T) {
 	service := New(log, met, apiClient)
 
 	if service == nil {
-		t.Error("Expected service to be created, got nil")
+		t.Fatal("Expected service to be created, got nil")
 	}
 
 	// Test that service has all required dependencies
