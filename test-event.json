@@ -1,8 +1,164 @@
 {
-  "method": "GET",
-  "headers": {
-    "Content-Type": "application/json",
-    "User-Agent": "API-Comparator/1.0"
-  },
-  "body": ""
+  "Records": [
+    {
+      "messageId": "msg-001",
+      "receiptHandle": "AQEBwJnKyrHigUMZj6rYigCgxlaS3SLy0a...",
+      "body": "{\"product_id\":\"1\",\"method\":\"GET\",\"headers\":{\"Content-Type\":\"application/json\",\"User-Agent\":\"API-Comparator/1.0\"}}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1609459200000",
+        "SenderId": "123456789012",
+        "ApproximateFirstReceiveTimestamp": "1609459200001"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "1234567890abcdef1234567890abcdef",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:api-comparator-queue",
+      "awsRegion": "us-east-1"
+    },
+    {
+      "messageId": "msg-002",
+      "receiptHandle": "AQEBwJnKyrHigUMZj6rYigCgxlaS3SLy0b...",
+      "body": "{\"product_id\":\"2\",\"method\":\"GET\",\"headers\":{\"Content-Type\":\"application/json\",\"User-Agent\":\"API-Comparator/1.0\"}}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1609459200000",
+        "SenderId": "123456789012",
+        "ApproximateFirstReceiveTimestamp": "1609459200002"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "1234567890abcdef1234567890abcdef",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:api-comparator-queue",
+      "awsRegion": "us-east-1"
+    },
+    {
+      "messageId": "msg-003",
+      "receiptHandle": "AQEBwJnKyrHigUMZj6rYigCgxlaS3SLy0c...",
+      "body": "{\"product_id\":\"3\",\"method\":\"GET\",\"headers\":{\"Content-Type\":\"application/json\",\"User-Agent\":\"API-Comparator/1.0\"}}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1609459200000",
+        "SenderId": "123456789012",
+        "ApproximateFirstReceiveTimestamp": "1609459200003"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "1234567890abcdef1234567890abcdef",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:api-comparator-queue",
+      "awsRegion": "us-east-1"
+    },
+    {
+      "messageId": "msg-004",
+      "receiptHandle": "AQEBwJnKyrHigUMZj6rYigCgxlaS3SLy0d...",
+      "body": "{\"product_id\":\"4\",\"method\":\"GET\",\"headers\":{\"Content-Type\":\"application/json\",\"User-Agent\":\"API-Comparator/1.0\"}}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1609459200000",
+        "SenderId": "123456789012",
+        "ApproximateFirstReceiveTimestamp": "1609459200004"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "1234567890abcdef1234567890abcdef",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:api-comparator-queue",
+      "awsRegion": "us-east-1"
+    },
+    {
+      "messageId": "msg-005",
+      "receiptHandle": "AQEBwJnKyrHigUMZj6rYigCgxlaS3SLy0e...",
+      "body": "{\"product_id\":\"5\",\"method\":\"GET\",\"headers\":{\"Content-Type\":\"application/json\",\"User-Agent\":\"API-Comparator/1.0\"}}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1609459200000",
+        "SenderId": "123456789012",
+        "ApproximateFirstReceiveTimestamp": "1609459200005"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "1234567890abcdef1234567890abcdef",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:api-comparator-queue",
+      "awsRegion": "us-east-1"
+    },
+    {
+      "messageId": "msg-006",
+      "receiptHandle": "AQEBwJnKyrHigUMZj6rYigCgxlaS3SLy0f...",
+      "body": "{\"product_id\":\"6\",\"method\":\"GET\",\"headers\":{\"Content-Type\":\"application/json\",\"User-Agent\":\"API-Comparator/1.0\"}}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1609459200000",
+        "SenderId": "123456789012",
+        "ApproximateFirstReceiveTimestamp": "1609459200006"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "1234567890abcdef1234567890abcdef",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:api-comparator-queue",
+      "awsRegion": "us-east-1"
+    },
+    {
+      "messageId": "msg-007",
+      "receiptHandle": "AQEBwJnKyrHigUMZj6rYigCgxlaS3SLy0g...",
+      "body": "{\"product_id\":\"7\",\"method\":\"GET\",\"headers\":{\"Content-Type\":\"application/json\",\"User-Agent\":\"API-Comparator/1.0\"}}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1609459200000",
+        "SenderId": "123456789012",
+        "ApproximateFirstReceiveTimestamp": "1609459200007"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "1234567890abcdef1234567890abcdef",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:api-comparator-queue",
+      "awsRegion": "us-east-1"
+    },
+    {
+      "messageId": "msg-008",
+      "receiptHandle": "AQEBwJnKyrHigUMZj6rYigCgxlaS3SLy0h...",
+      "body": "{\"product_id\":\"8\",\"method\":\"GET\",\"headers\":{\"Content-Type\":\"application/json\",\"User-Agent\":\"API-Comparator/1.0\"}}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1609459200000",
+        "SenderId": "123456789012",
+        "ApproximateFirstReceiveTimestamp": "1609459200008"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "1234567890abcdef1234567890abcdef",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:api-comparator-queue",
+      "awsRegion": "us-east-1"
+    },
+    {
+      "messageId": "msg-009",
+      "receiptHandle": "AQEBwJnKyrHigUMZj6rYigCgxlaS3SLy0i...",
+      "body": "{\"product_id\":\"9\",\"method\":\"GET\",\"headers\":{\"Content-Type\":\"application/json\",\"User-Agent\":\"API-Comparator/1.0\"}}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1609459200000",
+        "SenderId": "123456789012",
+        "ApproximateFirstReceiveTimestamp": "1609459200009"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "1234567890abcdef1234567890abcdef",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:api-comparator-queue",
+      "awsRegion": "us-east-1"
+    },
+    {
+      "messageId": "msg-010",
+      "receiptHandle": "AQEBwJnKyrHigUMZj6rYigCgxlaS3SLy0j...",
+      "body": "{\"product_id\":\"10\",\"method\":\"GET\",\"headers\":{\"Content-Type\":\"application/json\",\"User-Agent\":\"API-Comparator/1.0\"}}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1609459200000",
+        "SenderId": "123456789012",
+        "ApproximateFirstReceiveTimestamp": "1609459200010"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "1234567890abcdef1234567890abcdef",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:api-comparator-queue",
+      "awsRegion": "us-east-1"
+    }
+  ]
 }

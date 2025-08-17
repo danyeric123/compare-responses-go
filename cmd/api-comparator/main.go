@@ -48,10 +48,10 @@ func main() {
 
 	log.WithService().WithFields(map[string]interface{}{
 		"metrics_namespace": metricsNamespace,
-	}).Info("Lambda function initialized")
+	}).Info("SQS Lambda function initialized")
 
-	// Start Lambda with X-Ray tracing enabled
-	lambda.Start(h.Handle)
+	// Start Lambda with SQS handler and X-Ray tracing enabled
+	lambda.Start(h.HandleSQS)
 }
 
 func getEnvOrDefault(key, defaultValue string) string {

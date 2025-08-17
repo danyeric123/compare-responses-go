@@ -2,7 +2,6 @@ package handler
 
 import (
 	"context"
-	"os"
 	"testing"
 
 	"api-comparator/internal/client"
@@ -10,6 +9,8 @@ import (
 	"api-comparator/internal/logger"
 	"api-comparator/internal/metrics"
 	"api-comparator/internal/types"
+
+	"github.com/aws/aws-lambda-go/events"
 )
 
 func TestNew(t *testing.T) {
@@ -36,7 +37,7 @@ func TestNew(t *testing.T) {
 	}
 }
 
-func TestHandleConfigurationError(t *testing.T) {
+func TestHandleLegacyMethod(t *testing.T) {
 	// Create test dependencies
 	log := logger.New("test-service")
 	met := metrics.New(nil, "test-namespace", "test-service")
@@ -45,28 +46,59 @@ func TestHandleConfigurationError(t *testing.T) {
 
 	handler := New(log, met, comp)
 
-	// Ensure environment variables are not set
-	os.Unsetenv("API1_ENDPOINT")
-	os.Unsetenv("API2_ENDPOINT")
-
 	ctx := context.Background()
 	req := types.Request{
 		Method: "GET",
 	}
 
-	_, err := handler.Handle(ctx, req)
+	// The legacy Handle method now uses DummyJSON endpoints by default
+	result, err := handler.Handle(ctx, req)
 
-	if err == nil {
-		t.Error("Expected configuration error when environment variables are missing, got nil")
+	// We expect this to work (calling DummyJSON API)
+	if err != nil {
+		t.Errorf("Expected legacy handle to work with DummyJSON, got error: %v", err)
 	}
 
-	expectedError := "missing required environment variables: API1_ENDPOINT and/or API2_ENDPOINT"
-	if err.Error() != expectedError {
-		t.Errorf("Expected error message '%s', got '%s'", expectedError, err.Error())
+	// Should have valid result structure
+	if result.API1Response.StatusCode == 0 {
+		t.Error("Expected valid API1 response status code")
+	}
+	if result.API2Response.StatusCode == 0 {
+		t.Error("Expected valid API2 response status code")
 	}
 }
 
 func TestHandleWithValidConfig(t *testing.T) {
+	// This test is simplified since we now use DummyJSON by default
+	log := logger.New("test-service")
+	met := metrics.New(nil, "test-namespace", "test-service")
+	apiClient := client.New(log)
+	comp := comparator.New(log, met, apiClient)
+
+	handler := New(log, met, comp)
+
+	ctx := context.Background()
+	req := types.Request{
+		Method: "GET",
+	}
+
+	// The Handle method now uses DummyJSON endpoints and should work
+	result, err := handler.Handle(ctx, req)
+
+	if err != nil {
+		t.Errorf("Expected Handle to work with DummyJSON, got error: %v", err)
+	}
+
+	// Verify we got valid responses
+	if result.API1Response.StatusCode == 0 {
+		t.Error("Expected valid API1 response")
+	}
+	if result.API2Response.StatusCode == 0 {
+		t.Error("Expected valid API2 response")
+	}
+}
+
+func TestHandleSQS(t *testing.T) {
 	// Create test dependencies
 	log := logger.New("test-service")
 	met := metrics.New(nil, "test-namespace", "test-service")
@@ -75,29 +107,62 @@ func TestHandleWithValidConfig(t *testing.T) {
 
 	handler := New(log, met, comp)
 
-	// Set valid environment variables (these will fail HTTP calls, but config should pass)
-	os.Setenv("API1_ENDPOINT", "http://test-api-1.example.com")
-	os.Setenv("API2_ENDPOINT", "http://test-api-2.example.com")
-	defer func() {
-		os.Unsetenv("API1_ENDPOINT")
-		os.Unsetenv("API2_ENDPOINT")
-	}()
+	// Create a mock SQS event with 3 product requests
+	sqsEvent := events.SQSEvent{
+		Records: []events.SQSMessage{
+			{
+				MessageId: "msg-001",
+				Body:      `{"product_id":"1","method":"GET","headers":{"Content-Type":"application/json"}}`,
+				Attributes: map[string]string{
+					"ApproximateReceiveCount": "1",
+				},
+			},
+			{
+				MessageId: "msg-002",
+				Body:      `{"product_id":"2","method":"GET","headers":{"Content-Type":"application/json"}}`,
+				Attributes: map[string]string{
+					"ApproximateReceiveCount": "1",
+				},
+			},
+			{
+				MessageId: "msg-003",
+				Body:      `{"product_id":"3","method":"GET","headers":{"Content-Type":"application/json"}}`,
+				Attributes: map[string]string{
+					"ApproximateReceiveCount": "1",
+				},
+			},
+		},
+	}
 
 	ctx := context.Background()
-	req := types.Request{
-		Method: "GET",
+	result, err := handler.HandleSQS(ctx, sqsEvent)
+
+	if err != nil {
+		t.Fatalf("Expected SQS handler to work, got error: %v", err)
 	}
 
-	// This will fail due to invalid URLs, but should pass configuration validation
-	_, err := handler.Handle(ctx, req)
-
-	// We expect an error due to invalid URLs, but NOT a configuration error
-	if err == nil {
-		t.Error("Expected HTTP error with invalid URLs, got nil")
+	// Verify batch results
+	if result.TotalMessages != 3 {
+		t.Errorf("Expected 3 total messages, got %d", result.TotalMessages)
 	}
 
-	// Should not be a configuration error
-	if err.Error() == "missing required environment variables: API1_ENDPOINT and/or API2_ENDPOINT" {
-		t.Error("Got configuration error when environment variables were set")
+	if len(result.SuccessfulResults) == 0 {
+		t.Error("Expected at least some successful results")
+	}
+
+	// Verify each successful result has required fields
+	for _, successResult := range result.SuccessfulResults {
+		if successResult.MessageID == "" {
+			t.Error("Expected message ID in result")
+		}
+		if successResult.ProductID == "" {
+			t.Error("Expected product ID in result")
+		}
+		if successResult.API1Response.StatusCode == 0 {
+			t.Error("Expected valid API1 status code")
+		}
+		if successResult.API2Response.StatusCode == 0 {
+			t.Error("Expected valid API2 status code")
+		}
 	}
 }
